@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゲーム発展国++ · 本地复刻</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <img class="logo" src="assets/img/kairo.png" alt="Kairo">
+    <div class="company">
+      <span id="companyName">カイロソフト</span>
+      <span class="sub">ゲーム発展国++ ローカル版</span>
+    </div>
+    <div class="stat"><label>資金</label><b id="money">--</b></div>
+    <div class="stat"><label>日付</label><b id="date">--</b></div>
+    <div class="stat"><label>発売数</label><b id="gameMax">0</b></div>
+    <div class="stat"><label>研究データ</label><b id="kaishaData">--</b></div>
+    <div class="stat" id="hwStat" hidden><label>自社ハード</label><b id="hwStatText">--</b></div>
+    <div class="controls">
+      <button id="btnPause" class="btn small">一時停止</button>
+      <button id="btnSpeed" class="btn small">x1</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section id="stage">
+      <img id="bg" src="assets/img/title0.png" alt="">
+      <div id="stageOverlay">
+        <!-- 无企画 -->
+        <div id="panelIdle" class="panel">
+          <h2>新規ソフト開発</h2>
+          <div class="formRow"><label>ハード</label><select id="selHard"></select><span id="hardInfo" class="hint"></span></div>
+          <div class="formRow"><label>ジャンル</label><select id="selZyanru"></select><span id="zyanruInfo" class="hint"></span></div>
+          <div class="formRow"><label>内容</label><select id="selNaiyo"></select><span id="naiyoInfo" class="hint"></span></div>
+          <div class="formRow"><label>方針</label><select id="selHousin"></select></div>
+          <div class="summary">
+            <div>制作費 <b id="costPreview">--</b></div>
+            <div>開発量 <b id="sigotoPreview">--</b></div>
+          </div>
+          <button id="btnStart" class="btn primary">開発開始</button>
+
+          <div class="hwBox">
+            <p class="hwHead">自社ハード開発</p>
+            <div class="formRow"><label>CPU</label><select id="selCPU"></select><span id="cpuInfo" class="hint"></span></div>
+            <div class="formRow"><label>メディア</label><select id="selMedia"></select><span id="mediaInfo" class="hint"></span></div>
+            <div class="formRow"><label>携帯機</label><select id="selKeitai"></select><span id="keitaiInfo" class="hint"></span></div>
+            <div class="summary">
+              <div>開発費 <b id="hwCost">--</b></div>
+              <div>販売上限 <b id="hwMax">--</b></div>
+            </div>
+            <button id="btnHardStart" class="btn">自社ハード開発開始</button>
+            <p class="hint" id="hwMsg"></p>
+          </div>
+        </div>
+
+        <!-- 開発中 -->
+        <div id="panelDev" class="panel hidden">
+          <h2 id="devTitle">開発中</h2>
+          <div class="progress"><div id="progressFill"></div><span id="progressText">0%</span></div>
+          <div class="summary">
+            <div>開発量 <b id="devNow">0 / 0</b></div>
+            <div>作業員 <b id="devCount">0</b></div>
+            <div>状態 <b id="devState">--</b></div>
+          </div>
+          <div class="paraBox">
+            <div class="paraItem"><label>おもしろさ</label><b id="p0">0</b></div>
+            <div class="paraItem"><label>独創性</label><b id="p1">0</b></div>
+            <div class="paraItem"><label>グラフィック</label><b id="p2">0</b></div>
+            <div class="paraItem"><label>サウンド</label><b id="p3">0</b></div>
+            <div class="paraItem"><label>バグ</label><b id="p4">0</b></div>
+            <div class="paraItem"><label>期待度</label><b id="p5">0</b></div>
+            <div class="paraItem"><label>知名度</label><b id="p6">0</b></div>
+          </div>
+          <p class="hint" id="zyuchuReq" hidden>要求: --</p>
+          <div class="upBox">
+            <div class="upHead">方向性アップ（研究データ 30 消費）</div>
+            <div class="upBtns">
+              <button class="btn small upBtn" data-para="0">おもしろさ</button>
+              <button class="btn small upBtn" data-para="1">独創性</button>
+              <button class="btn small upBtn" data-para="2">グラフィック</button>
+              <button class="btn small upBtn" data-para="3">サウンド</button>
+            </div>
+            <div class="upStatus" id="upStatus">未実行</div>
+            <button id="btnUpCommit" class="btn primary hidden">確定（Para 反映）</button>
+          </div>
+          <button id="btnDeliver" class="btn primary hidden">納品する</button>
+        </div>
+
+        <!-- 自社ハード開発中 -->
+        <div id="panelHwDev" class="panel hidden">
+          <h2 id="hwDevTitle">自社ハード開発</h2>
+          <div class="progress"><div id="hwProgressFill"></div><span id="hwProgressText">0%</span></div>
+          <div class="summary">
+            <div>開発人数 <b id="hwDevNow">0 人</b></div>
+            <div>工程 <b id="hwStage">前半</b></div>
+          </div>
+          <div class="paraBox wide">
+            <div class="paraItem"><label>目標1</label><b id="hw0">0</b></div>
+            <div class="paraItem"><label>目標2</label><b id="hw1">0</b></div>
+            <div class="paraItem"><label>目標3</label><b id="hw2">0</b></div>
+            <div class="paraItem"><label>目標4</label><b id="hw3">0</b></div>
+          </div>
+          <p class="hint" id="hwDevHint">全目標到達で完成します。</p>
+        </div>
+
+        <!-- 完成/発売待ち -->
+        <div id="panelDone" class="panel hidden">
+          <h2>発売待ち</h2>
+          <p class="hint">開発が完了しました。レビューを受けて発売します。</p>
+          <p class="hint" id="releaseInfo">空きスロット: --</p>
+          <button id="btnRelease" class="btn primary">発売する</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side">
+      <div class="sideBlock">
+        <h3>ログ</h3>
+        <ul id="logList"></ul>
+      </div>
+      <div class="sideBlock">
+        <h3>ハード人気</h3>
+        <ol id="hardRank" class="rankList"></ol>
+      </div>
+      <div class="sideBlock" id="hwInfoBlock" hidden>
+        <h3>自社ハード</h3>
+        <div id="hwInfo" class="infoGrid"></div>
+      </div>
+      <div class="sideBlock" id="staffBlock">
+        <h3>社員</h3>
+        <div class="infoGrid">
+          <label>事務所</label><b id="staffOffice">--</b>
+          <label>席</label><b id="staffSeats">--</b>
+          <label>月給合計</label><b id="staffSalary">--</b>
+        </div>
+        <ul id="staffList" class="rankList"></ul>
+        <div class="staffRow">
+          <select id="selBosyu"></select>
+          <button id="btnBosyu" class="btn small">採用</button>
+        </div>
+        <p class="hint" id="staffRecruitMsg"></p>
+        <ul id="candList" class="rankList"></ul>
+        <div class="staffRow">
+          <select id="selEduStaff"></select>
+          <select id="selEdu"></select>
+          <button id="btnEdu" class="btn small">研修</button>
+        </div>
+        <div class="staffRow">
+          <button id="btnPromo" class="btn small">昇進</button>
+          <span class="hint" id="promoCost"></span>
+        </div>
+        <button id="btnOffice" class="btn small">事務所拡張</button>
+      </div>
+      <div class="sideBlock" id="itemBlock">
+        <h3>道具</h3>
+        <select id="selItem"></select>
+        <div class="infoGrid">
+          <label>所持</label><b id="itemHaveInfo">×0</b>
+          <label>価格</label><b id="itemPriceInfo">--</b>
+        </div>
+        <div class="staffRow">
+          <button id="btnItemBuy" class="btn small">購入</button>
+          <button id="btnItemUse" class="btn small">使用</button>
+        </div>
+        <div class="staffRow" id="jobRow" hidden>
+          <select id="selJobStaff"></select>
+          <select id="selJobType"></select>
+        </div>
+        <p class="hint" id="itemMsg"></p>
+      </div>
+      <div class="sideBlock" id="zyuchuBlock">
+        <h3>受注</h3>
+        <ul id="zyuchuList" class="rankList"></ul>
+      </div>
+      <div class="sideBlock" id="sendenBlock">
+        <h3>宣伝</h3>
+        <select id="selSenden"></select>
+        <div class="infoGrid">
+          <label>費用</label><b id="sendenCost">--</b>
+          <label>知名度</label><b id="sendenTimei">--</b>
+          <label>既存作品</label><b id="sendenBonus">--</b>
+          <label>現在</label><b id="sendenNow">--</b>
+        </div>
+        <div class="staffRow">
+          <button id="btnSenden" class="btn small">宣伝する</button>
+        </div>
+        <p class="hint" id="sendenMsg"></p>
+      </div>
+      <div class="sideBlock" id="saveBlock">
+        <h3>セーブ</h3>
+        <ul id="saveSlots" class="rankList saveList"></ul>
+        <div class="staffRow">
+          <button id="btnExport" class="btn small">書き出し</button>
+          <button id="btnImport" class="btn small">読み込み</button>
+          <input id="fileImport" type="file" accept=".dat,application/octet-stream,application/json" hidden>
+        </div>
+      </div>
+      <div class="sideBlock">
+        <h3>素材</h3>
+        <div class="assetRow">
+          <img src="assets/img/interface0.png" alt="">
+          <img src="assets/img/fukidasi.png" alt="">
+          <img src="assets/img/number_time.png" alt="">
+          <img src="assets/img/hard00.png" alt="">
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="foot">
+    本地离线版 · 数据与素材均为本地副本 · 无任何后端/网络请求
+  </footer>
+</div>
+
+<!-- 自社ファンの変化（ModeForm 0x31） -->
+<div id="fanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fanTitle">
+  <div class="fanWindow">
+    <h2 id="fanTitle">自社ファンの変化</h2>
+    <p class="fanTotal" id="fanTotal">--</p>
+    <div class="fanGrowth" id="fanGrowthRow">
+      <span>昨年からの全体の伸び率</span>
+      <b id="fanGrowth">同じ</b>
+    </div>
+    <div class="fanTable" id="fanTable"></div>
+    <p class="fanEmpty" id="fanEmpty" hidden>特に変化はありませんでした</p>
+    <div class="fanFoot">
+      <span id="fanPress" class="fanPress" hidden>▼</span>
+      <button id="btnFanClose" class="btn primary" disabled>決定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ゲームデックス 出展ブース（ModeForm 0x2C） -->
+<div id="dexModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dexTitle">
+  <div class="fanWindow">
+    <h2 id="dexTitle">ゲームデックス 出展ブース</h2>
+    <p class="hint">出展内容を選んでください。</p>
+    <ul id="dexOptions" class="dexOptions"></ul>
+    <p class="hint" id="dexMsg"></p>
+    <div class="staffRow">
+      <button id="btnDexUp" class="btn small">▲ 上へ</button>
+      <button id="btnDexDown" class="btn small">▼ 下へ</button>
+      <button id="btnDexOk" class="btn primary">決定</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data/game-data.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/state.js"></script>
+<script src="js/gamedex.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/item.js"></script>
+<script src="js/save.js"></script>
+<script src="js/senden.js"></script>
+<script src="js/release.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/hardware.js"></script>
+<script src="js/upgrade.js"></script>
+<script src="js/zyuchu.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
